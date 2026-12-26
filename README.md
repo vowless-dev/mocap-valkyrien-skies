@@ -2,7 +2,9 @@
 
 Keeps actors on moving ships of [Valkyrien Skies](https://modrinth.com/mod/valkyrien-skies). The ship moves like it did while recording, and actors stay at the same place on it. If it doesn't exist anymore, they play where they were recorded.
 
-Needs [Mocap Plus](https://modrinth.com/mod/mocap-plus). Only needed on the server.
+If only actors should be played, disable `replay_ships` in the settings of Mocap Plus (in the menu, or `/mocap settings addons valkyrien_skies replay_ships false`). They still keep their place on it, wherever it is.
+
+Needs [Mocap Plus](https://modrinth.com/mod/mocap-plus) 1.5.3 or newer. Only needed on the server.
 
 ## Building
 

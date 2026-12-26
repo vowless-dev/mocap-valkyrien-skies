@@ -4,6 +4,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.mt1006.mocap.api.v1.extension.MocapSetting;
 import net.mt1006.mocap.api.v1.extension.actions.MocapActionContext;
 import org.jetbrains.annotations.Nullable;
 import org.valkyrienskies.core.api.ships.ServerShip;
@@ -15,6 +16,8 @@ import java.util.Map;
 /** Ships move every tick, also when nothing changes in the recording, so actors have to be moved with them. */
 public class ShipPlayback
 {
+	/** Without it only actors are moved. */
+	static MocapSetting<Boolean> replayShips;
 	private static final Map<Entity, ShipPose> poses = new HashMap<>();
 	private static final Map<Entity, ShipPosition> positions = new HashMap<>();
 
@@ -35,7 +38,7 @@ public class ShipPlayback
 	{
 		poses.keySet().removeIf(Entity::isRemoved);
 		positions.keySet().removeIf(Entity::isRemoved);
-		poses.forEach((entity, pose) -> pose.apply(entity));
+		if (replayShips.get()) { poses.forEach((entity, pose) -> pose.apply(entity)); }
 		positions.forEach((entity, position) -> position.apply(entity));
 	}
 

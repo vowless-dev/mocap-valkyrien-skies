@@ -68,10 +68,12 @@ public class VSTest implements FabricClientGameTest
 			{
 				// it's somewhere else when the playback starts
 				for (int i = 0; i < 10; i++) { hold(world, new Vector3d(start).add(0.0, 4.0, 10.0), 0); ctx.waitTick(); }
+				int startTick = world.getServer().computeOnServer(MinecraftServer::getTickCount);
 				command(ctx, world, "mocap playback start ship");
 				for (int i = 0; i < 5; i++) { ctx.waitTick(); printDisconnect(ctx); }
 				double startDistance = world.getServer().computeOnServer((server) -> ship(server).getTransform().getPositionInWorld().distance(start));
-				check(startDistance < 1.5, "ship should be back at its start, is " + startDistance + " away");
+				int elapsed = world.getServer().computeOnServer(MinecraftServer::getTickCount) - startTick; // it already moves
+				check(startDistance < SPEED * elapsed + 0.5, "ship should be back at its start, is " + startDistance + " away");
 
 				int samples = 0;
 				double maxDistance = 0.0, clientDistance = 0.0, endDistance = 100.0;
@@ -95,6 +97,33 @@ public class VSTest implements FabricClientGameTest
 				command(ctx, world, "mocap playback stop_all");
 				ctx.waitTicks(3);
 			}
+
+			// only the actor is played, the ship is somewhere else and stays there
+			command(ctx, world, "mocap settings addons valkyrien_skies replay_ships false");
+			Vector3d other = new Vector3d(start).add(0.0, 6.0, 15.0);
+			for (int i = 0; i < 10; i++) { hold(world, other, 0); ctx.waitTick(); }
+			command(ctx, world, "mocap playback start ship");
+			double moved = 0.0, away = 0.0;
+			int seen = 0;
+			for (int i = 0; i < 60; i++)
+			{
+				hold(world, other, 0);
+				ctx.waitTick();
+				double[] result = world.getServer().computeOnServer((server) -> actor(server) == null ? null
+						: new double[] {ship(server).getTransform().getPositionInWorld().distance(other), distanceToPath(path, local(server, actor(server).position()))});
+				if (result == null) { break; }
+				seen++;
+				if (seen < 3) { continue; }
+				moved = Math.max(moved, result[0]);
+				away = Math.max(away, result[1]);
+			}
+			System.out.println("VS: without replaying it, moved by " + moved + ", actor away from its place " + away + ", ticks " + seen);
+			check(seen > 20, "actor should be playing");
+			check(moved < 1.0, "it shouldn't be moved, was moved by " + moved);
+			check(away < 0.3, "actor should stay at its place on it, was " + away + " away");
+			command(ctx, world, "mocap playback stop_all");
+			command(ctx, world, "mocap settings addons valkyrien_skies replay_ships true");
+			ctx.waitTicks(3);
 
 			// without the ship actors play where they were recorded
 			world.getServer().runOnServer((server) -> ShipAssembler.INSTANCE.deleteShip(player(server).serverLevel(), ship(server), true, false));

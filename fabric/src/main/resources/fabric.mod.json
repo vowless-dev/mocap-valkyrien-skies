@@ -22,7 +22,7 @@
 		"minecraft": "${version_range_fabric}",
 		"fabricloader": ">=0.16.0",
 		"java": ">=${java_version}",
-		"mocap": ">=1.4-alpha-10",
+		"mocap": ">=1.5.3",
 		"valkyrienskies": "*"
 	}
 }
