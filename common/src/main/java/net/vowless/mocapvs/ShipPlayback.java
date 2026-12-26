@@ -18,12 +18,12 @@ public class ShipPlayback
 {
 	/** Without it only actors are moved. */
 	static MocapSetting<Boolean> replayShips;
-	private static final Map<Entity, ShipPose> poses = new HashMap<>();
+	private static final Map<Entity, PlayedPose> poses = new HashMap<>();
 	private static final Map<Entity, ShipPosition> positions = new HashMap<>();
 
-	static void setPose(Entity entity, @Nullable ShipPose pose)
+	static void setPose(Entity entity, @Nullable ShipPose pose, MocapActionContext ctx)
 	{
-		if (pose != null) { poses.put(entity, pose); }
+		if (pose != null) { poses.put(entity, new PlayedPose(pose, ctx)); }
 		else { poses.remove(entity); }
 	}
 
@@ -38,7 +38,7 @@ public class ShipPlayback
 	{
 		poses.keySet().removeIf(Entity::isRemoved);
 		positions.keySet().removeIf(Entity::isRemoved);
-		if (replayShips.get()) { poses.forEach((entity, pose) -> pose.apply(entity)); }
+		poses.forEach((entity, played) -> { if (replayShips.get(played.ctx)) { played.pose.apply(entity); } });
 		positions.forEach((entity, position) -> position.apply(entity));
 	}
 
@@ -53,6 +53,9 @@ public class ShipPlayback
 		if (id == ShipPosition.NO_SHIP || !(level instanceof ServerLevel serverLevel)) { return null; }
 		return VSGameUtilsKt.getShipObjectWorld(serverLevel).getAllShips().getById(id);
 	}
+
+	/** The setting can be different for each recording, so its context is needed. */
+	private record PlayedPose(ShipPose pose, MocapActionContext ctx) {}
 
 	/** With an offset, rotation or scale the playback is somewhere else than the ship. */
 	static boolean isMoved(MocapActionContext ctx)

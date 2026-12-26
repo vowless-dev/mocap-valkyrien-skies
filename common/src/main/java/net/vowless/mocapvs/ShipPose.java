@@ -73,7 +73,7 @@ public class ShipPose implements MocapStateAction
 		if (entity == null || ShipPlayback.isMoved(ctx)) { return Result.IGNORED; }
 
 		// after leaving it the ship moves on its own again
-		ShipPlayback.setPose(entity, ship != ShipPosition.NO_SHIP ? this : null);
+		ShipPlayback.setPose(entity, ship != ShipPosition.NO_SHIP ? this : null, ctx);
 		return Result.OK;
 	}
 
